@@ -160,10 +160,13 @@ footer{display:flex;justify-content:space-between;padding:80px 56px 40px;color:v
     load();
     window.capReady = Promise.all([...Array(N).keys()].map(i => new Promise(r => { const im = F[i]; im.complete ? r() : (im.onload = () => r(), im.onerror = r); })))
       .then(() => new Promise(r => v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true })));
+    const word = hero.querySelector('.word'), cut = document.getElementById('cut');
     window.capIntro = t => new Promise(r => {
       v.pause();
       const end = v.duration - .05;
-      hero.classList.toggle('done', t >= end);
+      const k = Math.min(1, Math.max(0, (t - end) / 1.8)), e = 1 - Math.pow(1 - k, 3);
+      word.style.cssText = `transition:none;opacity:${.92 * Math.min(1, k * 1.6)};letter-spacing:${.02 + .04 * e}em`;
+      cut.style.cssText = `transition:none;opacity:${t >= end ? 1 : 0}`;
       const tt = Math.min(t, end);
       if (Math.abs(v.currentTime - tt) < .001) return r();
       v.addEventListener('seeked', () => r(), { once: true }); v.currentTime = tt;
