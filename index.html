@@ -147,11 +147,18 @@ footer{display:flex;justify-content:space-between;padding:80px 56px 40px;color:v
     if (!ia || !ia.complete || !ia.naturalWidth) return;
     // кадр по ширине экрана, сдвиг вправо — слева текст
     const sh = w > 760 ? w * .07 : 0;
-    const s = Math.max((w + 2 * sh) / ia.naturalWidth, h / ia.naturalHeight) * dpr * (1.02 + p * .04);
+    const s = Math.max(w / ia.naturalWidth, h / ia.naturalHeight) * dpr * (.97 + p * .03);
     const dw = ia.naturalWidth * s, dh = ia.naturalHeight * s, x = (cv.width - dw) / 2 + sh * dpr, yy = (cv.height - dh) / 2;
     cx.fillStyle = '#0b0a09'; cx.fillRect(0, 0, cv.width, cv.height);
     cx.globalAlpha = 1; cx.drawImage(ia, x, yy, dw, dh);
     if (ib.complete && ib.naturalWidth && f > a) { cx.globalAlpha = f - a; cx.drawImage(ib, x, yy, dw, dh); cx.globalAlpha = 1; }
+    // края кадра растворяются в фоне
+    const g = cx.createLinearGradient(x, 0, x + dw, 0);
+    g.addColorStop(0, '#0b0a09'); g.addColorStop(.1, '#0b0a0900'); g.addColorStop(.9, '#0b0a0900'); g.addColorStop(1, '#0b0a09');
+    cx.fillStyle = g; cx.fillRect(0, 0, cv.width, cv.height);
+    const gv = cx.createLinearGradient(0, yy, 0, yy + dh);
+    gv.addColorStop(0, '#0b0a09'); gv.addColorStop(.06, '#0b0a0900'); gv.addColorStop(.94, '#0b0a0900'); gv.addColorStop(1, '#0b0a09');
+    cx.fillStyle = gv; cx.fillRect(0, 0, cv.width, cv.height);
   }
   addEventListener('scroll', () => { load(); requestAnimationFrame(draw); }, { passive: true });
   addEventListener('resize', draw);
